@@ -2,10 +2,10 @@
 
 ## Error filters
 
-Apply in both proactive and reactive modes before scoring or surfacing any error. A candidate failing either filter is skipped — do not include it in fixable or vendor buckets.
+Classification, including what to discard, is in `references/issue-rules.md`. Two cases that are easy to get wrong:
 
-- **No stack trace** — skip. Without frames pointing to specific code there's no path to a root cause fix.
-- **Pure third-party** — skip. If every stack frame is from a third-party domain, the store owner can't action it. Note the service name internally but don't surface it as a finding.
+- **No stack trace** — never in the proactive report (see Fixability check in `issue-rules.md`). When the user enters one direct, diagnose it and say the source file is inferred.
+- **Pure third-party** — vendor scripts go to the vendor list, never the fixable list. Platform and telemetry scripts are discarded.
 
 ---
 
@@ -33,17 +33,15 @@ If an error fires on a consent-related endpoint (OneTrust, Cookiebot, TrustArc) 
 
 ## Stack-frame classification
 
-Check `platform_overrides` in `$HOME/.tech-diagnosis-config.json` first — if `merchant_paths` and `vendor_paths` are set, use those. If not, read the built-in platform reference file:
+Read the platform reference file:
 - Shopify → `references/platforms/shopify.md`
 - Magento → `references/platforms/magento.md`
 - WooCommerce → `references/platforms/woocommerce.md`
 - BigCommerce → `references/platforms/bigcommerce.md`
 - Headless, custom, or other → `references/platforms/generic.md`
 
-To customise paths, ask Claude to update `platform_overrides` in the config file — no JSON editing required.
-
 When reading frames, identify:
-- Whether the frame is in merchant-owned code (fixable), platform code (not fixable), or vendor code (share with vendor)
+- Whether the frame is in merchant-owned code (fixable candidate), platform code (not fixable), or vendor code (share with vendor)
 - The function or operation running when the error fired
 - Monitoring/recording wrappers (Sentry, rrweb) affect data collection, not user experience — flag but don't treat as user-impacting
 

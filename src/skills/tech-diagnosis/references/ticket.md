@@ -7,7 +7,7 @@ Full content always included (Summary + Technical details + Cause + Fix). No wid
 ## Automatically draft a pull request (PR)
 
 Only available when **both** conditions are met:
-- GitHub tools are active in the session and a repo has been provided
+- A code host (GitHub, GitLab, Bitbucket or Azure DevOps) is connected and this store's repo is known
 - A specific file and line was identified from source enrichment
 
 If either condition isn't met, do not offer or mention this option.
@@ -23,7 +23,7 @@ When both conditions are met:
 
 ## Creating a ticket
 
-Only create tickets for **fixable JS errors** and **performance issues**. Do not create tickets for vendor issues — those are third-party origin and not actionable by the operator's team.
+Only create tickets for **fixable errors** (JS and HTTP) and **performance issues**. Do not create tickets for vendor issues — those are third-party origin and not actionable by the operator's team.
 
 1. **Ask where the ticket should go** — use `AskUserQuestion` with a single question, `header: "Destination"`, `multiSelect: false`, four options: Linear, Jira, GitHub Issues, Notion. No status indicators.
 
@@ -37,7 +37,7 @@ Only create tickets for **fixable JS errors** and **performance issues**. Do not
 
 2. **Ask for destination details** — team, project, or page as needed for the selected platform. Ask before creating and collect all details in one message. No saving — ask each session.
 
-3. **Create tickets in parallel** — one per eligible finding (fixable JS errors and performance issues only) per selected destination:
+3. **Create tickets in parallel** — one per eligible finding (fixable errors and performance issues only) per selected destination:
    - Title: `[severity] [summary] (affecting [segment])`
    - Body in markdown: Summary → Technical details → Cause → Fix
    - Priority mapping (where supported): critical → high; standard → medium; third-party-origin → default/low

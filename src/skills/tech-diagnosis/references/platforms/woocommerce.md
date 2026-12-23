@@ -32,7 +32,7 @@ Analytics, pixel, and beacon scripts — non-actionable, discard silently:
 
 ## HTTP errors without JS stack traces
 Classify by the request URL's host:
-- **First-party** — relative URL, or host is the store's own domain (with or without `www.`, or any subdomain of it) → **Fixable, always**, whatever the path or status code. This includes platform-served paths on the store domain (e.g. storefront APIs, cart and checkout endpoints, `/cdn-cgi/*` bot-protection paths) and 403, 404, 429 and 5XX responses. Never discard a first-party request URL as Platform.
+- **First-party** — relative URL, or host is the store's own domain (with or without `www.`, or any subdomain of it) → **Fixable candidate**, whatever the path or status code; the Fixability check in `references/issue-rules.md` then decides whether it reaches the report. This includes platform-served paths on the store domain (e.g. storefront APIs, cart and checkout endpoints, `/cdn-cgi/*` bot-protection paths) and 403, 404, 429 and 5XX responses. Never discard a first-party request URL as Platform on its host alone.
 - **Third-party host** → Telemetry (hosts listed above) → discard; known platform host that is not the store's domain → Platform → discard; any other host → Vendor.
 
 Generic HTTP errors (message/signature `HTTP Error`) and status 0 / network failures are excluded at query time.

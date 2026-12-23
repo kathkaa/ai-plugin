@@ -3,8 +3,7 @@
 ## Merchant code (fixable)
 Stack frames from these paths point to code the merchant owns and can edit:
 - `cdn.shopify.com/s/files/` — theme assets (JS, CSS, images) served via Shopify CDN
-- `cdn.shopify.com/s/trekkie/` — theme analytics snippets
-- Store's own domain (e.g. `store.myshopify.com` or custom domain) for any inline scripts
+- Store's own domain (e.g. `store.myshopify.com` or custom domain) for any inline scripts, except the platform paths below, and except page-URL frames whose identifier isn't in the page source (browser-injected; see Injected scripts in `references/issue-rules.md`)
 
 ## Platform code (discard — Shopify core infrastructure only)
 Errors originating here are non-actionable — no merchant or app vendor can fix them:
@@ -13,6 +12,7 @@ Errors originating here are non-actionable — no merchant or app vendor can fix
 - `checkout.shopify.com/` — Shopify checkout
 - `monorail-edge.shopifysvc.com/` — Shopify analytics infrastructure
 - `*.shopifysvc.com/` — internal Shopify service endpoints
+- On the store's own domain: `/cdn/shopifycloud/` (platform scripts, e.g. `shop_events_listener`) and `/cdn/wpm/` (Web Pixels Manager loader)
 
 ## Vendor code (share with vendor)
 Anything with its own support channel that isn't merchant-owned or telemetry — including Shopify-built products that operate independently of core infrastructure:
@@ -20,7 +20,6 @@ Anything with its own support channel that isn't merchant-owned or telemetry —
 - `shop.app/` — Shop app (separate Shopify product with its own support)
 - `pay.shopify.com/` — Shop Pay (separate product)
 - `static.klaviyo.com/`, `static-tracking.klaviyo.com/` — Klaviyo
-- `heyethos.com/` — Hey Ethos (loyalty)
 - `yotpo.com/`, `loox.io/` — reviews apps
 - Any third-party CDN not matching the store domain or Shopify core infrastructure above
 
@@ -39,11 +38,13 @@ Analytics, pixel, and beacon scripts — non-actionable, discard silently:
 - `cdn.segment.com/` — Segment
 - `cdn.amplitude.com/` — Amplitude
 - `analytics.tiktok.com/` — TikTok Pixel
+- `cdn.shopify.com/s/trekkie/` — Shopify's own analytics library, not editable by the store
 - `cdn.shopify.com/shopifycloud/analytics-next/` — Shopify analytics beacon
+- On the store's own domain: `/api/collect` and `/.well-known/shopify/monorail/` — Shopify analytics beacons proxied through the storefront; failures there are lost tracking hits, not shopper-facing
 
 ## HTTP errors without JS stack traces
 Classify by the request URL's host:
-- **First-party** — relative URL, or host is the store's own domain (with or without `www.`, or any subdomain of it) → **Fixable, always**, whatever the path or status code. This includes platform-served paths on the store domain (e.g. storefront APIs, cart and checkout endpoints, `/cdn-cgi/*` bot-protection paths) and 403, 404, 429 and 5XX responses. Never discard a first-party request URL as Platform.
+- **First-party** — relative URL, or host is the store's own domain (with or without `www.`, or any subdomain of it) → **Fixable candidate**, whatever the status code; the Fixability check in `references/issue-rules.md` then decides whether it reaches the report. This includes platform-served paths on the store domain that shoppers depend on (e.g. storefront APIs, cart and checkout endpoints, `/cdn-cgi/*` bot-protection paths) and 403, 404, 429 and 5XX responses. The one exception is the store-domain beacon and loader paths listed under Platform code and Telemetry above (`/api/collect`, `/.well-known/shopify/monorail/`, `/cdn/wpm/`, `/cdn/shopifycloud/`): discard those. Never discard any other first-party request URL as Platform on its host alone.
 - **Third-party host** → Telemetry (hosts listed above) → discard; known platform host that is not the store's domain → Platform → discard; any other host → Vendor.
 
 Generic HTTP errors (message/signature `HTTP Error`) and status 0 / network failures are excluded at query time.

@@ -2,19 +2,19 @@
 
 Reached when the operator selects "Share findings" from the closing offer.
 
-Use `AskUserQuestion` with two questions each session — no config is saved:
+Use `AskUserQuestion` with two questions each session (nothing is saved between sessions):
 
 **Question 1** — `question: "Where should these findings go?"`, `header: "Destination"`, `multiSelect: true`, options: PDF, Email, Slack, Notion.
 
 **Question 2** — `question: "What should be included? (Summary is always included.)"`, `header: "Include"`, `multiSelect: true`, options: Cause (Recommended), Fix (Recommended), Technical details.
 
-**Per-destination follow-up** (check config for saved values first; collect all missing details before sending anything):
+**Per-destination follow-up** (collect all missing details before sending anything):
 - PDF → no follow-up; save and confirm path
-- Email → if not connected, trigger `suggest_connectors` (search registry for "gmail"); then "What email address?" (skip if saved)
-- Slack → if not connected, trigger `suggest_connectors` UUID `597f662f-36de-437e-836e-5a81013cbfbe`; then "Which channel?" (skip if saved)
-- Notion → if not connected, trigger `suggest_connectors` UUID `69f3a300-cc60-48c4-b237-dfac56530dbf`; then "Which page or database?" (skip if saved)
+- Email → if not connected, trigger `suggest_connectors` (search registry for "gmail"); then "What email address?"
+- Slack → if not connected, trigger `suggest_connectors` UUID `597f662f-36de-437e-836e-5a81013cbfbe`; then "Which channel?"
+- Notion → if not connected, trigger `suggest_connectors` UUID `69f3a300-cc60-48c4-b237-dfac56530dbf`; then "Which page or database?"
 
-Once all details are confirmed, **write config via shell tool immediately** (merge into `share` key), then process all selected destinations in parallel.
+Once all details are confirmed, process all selected destinations in parallel.
 
 ---
 

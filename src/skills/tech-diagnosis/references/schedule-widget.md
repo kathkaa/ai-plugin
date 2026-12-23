@@ -68,7 +68,7 @@ The widget renders fully expanded.
         </div>
       </div>
       <div class="acard-fields" id="pr-fields" style="display:none;">
-        <p class="afield-label">GitHub repo</p>
+        <p class="afield-label">Code repo</p>
         <input class="ainput" id="pr-repo" placeholder="mycompany/my-store" />
       </div>
     </div>
@@ -148,7 +148,7 @@ function submitSchedule(){
   var parts=['frequency='+freq,'day='+day,'time='+time];
   if(autoState.pr){
     var repo=document.getElementById('pr-repo').value.trim();
-    if(!repo){alert('Enter a GitHub repo for auto-draft PR.');return;}
+    if(!repo){alert('Enter a code repo for auto-draft PR.');return;}
     parts.push('auto_pr='+repo);
   }
   if(autoState.ticket){
@@ -170,16 +170,16 @@ function submitSchedule(){
 
 ## On submit
 
-**Step 1 — Connector check.** Before doing anything else, silently check which of the following are missing from the current session: GitHub tools, Claude in Chrome tools. If any are missing, send one combined message and wait for a reply before continuing:
+**Step 1 — Connector check.** Before doing anything else, silently check which of the following are missing from the current session: a code host (GitHub, GitLab, Bitbucket or Azure DevOps), Claude in Chrome tools. If any are missing, send one combined message and wait for a reply before continuing:
 
-> "Before I set this up — connecting **[list of missing]** would make each scheduled scan more accurate. [One-line benefit per missing connector: GitHub → lets me point to the exact file and line that needs fixing; Claude in Chrome → lets me run live performance tests in a real browser.] Want to connect any of these now, or go ahead without them?"
+> "Before I set this up — connecting **[list of missing]** would make each scheduled scan more accurate. [One-line benefit per missing connector: code host → lets me point to the exact file and line that needs fixing; Claude in Chrome → lets me run live performance tests in a real browser.] Want to connect any of these now, or go ahead without them?"
 
-- If they want to connect: call `suggest_connectors` for GitHub (UUID `fe983ccb-92c7-4df1-85af-b1c3340b89bb`); for Chrome, direct them to Settings → Customize. Wait for confirmation, then proceed.
+- If they want to connect: call `suggest_connectors` for their code host (GitHub UUID `fe983ccb-92c7-4df1-85af-b1c3340b89bb`; others: search registry); for Chrome, direct them to Settings → Customize. Wait for confirmation, then proceed.
 - If they skip or say go ahead: proceed immediately, no follow-up.
 - If both connectors are already present: skip this step entirely, say nothing.
 
 **Step 2 — Automation connectors.** For each enabled automation that requires a connector, check if it's connected and connect it now if not:
-- **auto_pr**: GitHub — UUID `fe983ccb-92c7-4df1-85af-b1c3340b89bb`
+- **auto_pr**: the code host that holds the repo — GitHub UUID `fe983ccb-92c7-4df1-85af-b1c3340b89bb`; others: search registry
 - **auto_tickets**: Linear (search registry), Jira (search registry), GitHub Issues `fe983ccb-92c7-4df1-85af-b1c3340b89bb`, Notion `69f3a300-cc60-48c4-b237-dfac56530dbf`
 - **auto_share**: Slack `597f662f-36de-437e-836e-5a81013cbfbe`, Notion `69f3a300-cc60-48c4-b237-dfac56530dbf`, Email/Gmail (search registry)
 
@@ -193,11 +193,11 @@ Ask for any missing delivery details (email address, Slack channel, Notion page)
 >
 > **Automations:**
 > [If auto_pr] For each fixable error and fixable performance issue: determine the fix, create a branch named `fix/[plain-description]` in repo [repo], commit the change, and open a draft PR titled with a plain-English summary. Collect the PR URL.
-> [If auto_tickets] For each fixable JS error and performance issue (not vendor issues): create a ticket in [platform] / [team] with full diagnosis content. Ticket body (markdown): Summary paragraph → Technical details → Cause → Fix (recommended fix + any alternative). Priority mapping: critical → high; standard → medium. Title: `[severity] [summary] (affecting [segment])`. Collect the ticket URL.
+> [If auto_tickets] For each fixable error (JS or HTTP) and performance issue (not vendor issues): create a ticket in [platform] / [team] with full diagnosis content. Ticket body (markdown): Summary paragraph → Technical details → Cause → Fix (recommended fix + any alternative). Priority mapping: critical → high; standard → medium. Title: `[severity] [summary] (affecting [segment])`. Collect the ticket URL.
 > [If auto_share] Send the full digest (with Cowork prompts) to [destination] via [channel].
 >
 > **Digest format (for auto_share):**
-> Title: `Tech scan — [domain] — [date]`. Structure: Overview block first, then findings in fixed order — fixable errors, performance issues, vendor issues. Up to 2 per category.
+> Title: `Tech scan — [domain] — [date]`. Structure: Overview block first, then findings in fixed order — fixable errors, performance issues, vendor issues. Up to 3 issue findings (fixable + vendor combined) and up to 2 performance findings.
 >
 > Each finding includes: signal type label, one-line description, occurrence/session count, then one line per completed automation showing its link (e.g. "Draft PR: [url]" · "Ticket: [url]"). For any automation that could not run (connector unavailable, fix not a code change, etc.), show instead: "Type the following in Cowork:" followed by the relevant prompt.
 >
